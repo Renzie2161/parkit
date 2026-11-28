@@ -72,12 +72,24 @@ void tampilkan_daftar_urut(char daftar[][UKURAN_PLAT])
 
 void tampilkan_menu(char daftar[][UKURAN_PLAT])
 {
-    /* TODO C: Hitung petak yang teksnya kosong (daftar[petak][0] == '\0').
-       Cetak ringkasan terisi/kosong dan menu. Susunan teks bebas;
-       pertahankan nomor pilihan agar cocok dengan main(). */
-    (void)daftar;
-    puts("\n1. Masuk  2. Keluar  3. Cari  4. Denah  5. Riwayat");
-    puts("6. Urut plat  7. Ekspor riwayat  0. Tutup");
+    int kosong = 0;
+    for (int i = 0; i < JUMLAH_PETAK; i++) {
+        if (daftar[i][0] == '\0') {
+            kosong++;
+        }
+    }
+    int terisi = JUMLAH_PETAK - kosong;
+
+    puts("\n+--------------------------------------------------+");
+    puts("| PARKIT - Sistem Manajemen Parkir                 |");
+    printf("| Kapasitas: %d  |  Terisi: %d  |  Kosong: %d       |\n",
+           JUMLAH_PETAK, terisi, kosong);
+    puts("+--------------------------------------------------+");
+    puts("| 1. Masuk               5. Riwayat                |");
+    puts("| 2. Keluar              6. Urut plat              |");
+    puts("| 3. Cari                7. Ekspor riwayat         |");
+    puts("| 4. Denah               0. Tutup                  |");
+    puts("+--------------------------------------------------+");
 }
 
 /* Kembalikan 0 pada EOF; -1 pada input yang bukan satu pilihan sah. */
