@@ -243,18 +243,23 @@ int main(void)
     while (1) {
         tampilkan_menu(daftar);
         int pilihan = baca_pilihan();
-        if (pilihan == 0 || feof(stdin) || ferror(stdin))
+        if (pilihan == 0)
             break;
+        if (pilihan == -1) {
+            puts("Masukkan satu angka 0-7.");
+            continue;
+        }
+        if (pilihan == 5) {
+            cetak_riwayat(stdout, riwayat, jumlah_riwayat);
+            continue;
+        }
 
         /* TODO B + A: Sambungkan pilihan 1 ke kendaraan_masuk, 2 ke
            kendaraan_keluar (simpan jumlah kembaliannya), 3 ke baca_plat,
-           cari_plat dan tampilkan_hasil_cari, 4 ke tampilkan_denah, dan
-           5 ke cetak_riwayat(stdout, ...), 6 ke tampilkan_daftar_urut,
-           dan 7 ke ekspor_riwayat. Aktifkan tiap pilihan saat fungsi siap. */
+           cari_plat dan tampilkan_hasil_cari, 4 ke tampilkan_denah,
+           6 ke tampilkan_daftar_urut, dan 7 ke ekspor_riwayat.
+           Aktifkan tiap pilihan saat fungsi siap. */
         puts("Pilihan belum tersedia. Ketik 0 untuk keluar.");
     }
-    /* Dua nilai di bawah mulai dipakai saat checkout dan riwayat terhubung. */
-    (void)riwayat;
-    (void)jumlah_riwayat;
     return 0;
 }
