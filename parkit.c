@@ -278,11 +278,6 @@ int main(void)
             puts("Masukkan satu angka 0-7.");
             continue;
         }
-        if (pilihan == 5) {
-            cetak_riwayat(stdout, riwayat, jumlah_riwayat);
-            continue;
-        }
-
         if (pilihan == 1) {
             kendaraan_masuk(daftar);
         } else if (pilihan == 2) {
@@ -301,8 +296,6 @@ int main(void)
             tampilkan_daftar_urut(daftar);
         } else if (pilihan == 7) {
             ekspor_riwayat(riwayat, jumlah_riwayat);
-        } else {
-            puts("Pilihan tidak sah. Pilih angka 0-7.");
         }
     }
     return 0;
