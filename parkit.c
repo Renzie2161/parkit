@@ -25,13 +25,20 @@ typedef struct {
 /* Contoh hitung_tarif(61, 5000) menghasilkan 10000. */
 int hitung_tarif(int menit, int tarif_per_jam)
 {
-    /* TODO E: Tolak durasi di luar 0–1440 dan tarif selain 2000/5000
-       dengan hasil -1. Hitung jam dari pembagian 60 dan sisa pembagian.
-       Tambah satu jam jika ada sisa; tagih minimal satu jam.
-       Cek 0, 60, dan 61 menit sebelum menyambungkan ke fungsi keluar. */
-    (void)menit;
-    (void)tarif_per_jam;
-    return -1;
+    int jam;
+
+    if (menit < 0 || menit > 1440)
+        return -1;
+    if (tarif_per_jam != 2000 && tarif_per_jam != 5000)
+        return -1;
+
+    jam = menit / 60;
+    if (menit % 60 != 0)
+        jam++;
+    if (jam == 0)
+        jam = 1;
+
+    return jam * tarif_per_jam;
 }
 
 /* === D: DENAH DAN PENCARIAN ============================================ */
