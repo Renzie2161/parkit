@@ -72,49 +72,104 @@ void tampilkan_daftar_urut(char daftar[][UKURAN_PLAT])
 
 void tampilkan_menu(char daftar[][UKURAN_PLAT])
 {
-    /* TODO C: Hitung petak yang teksnya kosong (daftar[petak][0] == '\0').
-       Cetak ringkasan terisi/kosong dan menu. Susunan teks bebas;
-       pertahankan nomor pilihan agar cocok dengan main(). */
-    (void)daftar;
-    puts("\n1. Masuk  2. Keluar  3. Cari  4. Denah  5. Riwayat");
-    puts("6. Urut plat  7. Ekspor riwayat  0. Tutup");
+    int kosong = 0;
+    for (int i = 0; i< JUMLAH_PETAK; i++) {
+        if (daftar[i][0] == '\0') {
+            kosong++;
+        }
+    }
+    int terisi = JUMLAH_PETAK - kosong;
+
+    puts("\n+--------------------------------------------------+");
+    puts("|                 PARKIT - MENU                    |");
+    printf("| Kapasitas: %d  | Terisi: %d  | Kosong: %d           |\n",
+           JUMLAH_PETAK, terisi, kosong);
+    puts("+--------------------------------------------------+");
+    puts("| 1. Masuk               5. Riwayat                |");
+    puts("| 2. Keluar              6. Urut plat              |");
+    puts("| 3. Cari                7. Ekspor riwayat         |");
+    puts("| 4. Denah               0. Tutup                  |");
+    puts("+--------------------------------------------------+");
 }
 
 /* Kembalikan 0 pada EOF; -1 pada input yang bukan satu pilihan sah. */
 int baca_pilihan(void)
 {
-    /* TODO C: Gunakan fgets. Terima hanya satu angka 0–7 dalam satu baris.
-       Jika baris terlalu panjang, buang sisanya sampai newline atau EOF.
-       Coba huruf, baris kosong, 12, dan EOF. Untuk saat ini starter hanya
-       menjamin tombol 0; jangan menyatakan pembaca sudah selesai. */
     char masukan[16];
-    printf("Pilihan: ");
-    if (fgets(masukan, sizeof masukan, stdin) == NULL)
+    printf("Pilihan (0-7): ");
+    if (fgets(masukan, sizeof masukan, stdin) == NULL) {
         return 0;
-    if (masukan[0] == '0' && (masukan[1] == '\n' || masukan[1] == '\0'))
-        return 0;
+    }
+
+    int len = 0;
+    while (masukan[len] != '\0' && masukan[len] != '\n') {
+        len++;
+    }
+
+    if (masukan[len] == '\0' && len == (int)(sizeof masukan - 1)) {
+        int sisa;
+        while ((sisa = getchar()) != '\n' && sisa != EOF) {
+            ;
+        }
+        return -1;
+    }
+
+    if (len > 0 && masukan[len - 1] == '\r') {
+        len--;
+    }
+
+    if (len == 1 && masukan[0] >= '0' && masukan[0] <= '7') {
+        return masukan[0] - '0';
+    }
+
     return -1;
 }
 
 void tampilkan_hasil_cari(const char plat[], int petak)
 {
-    /* TODO C: Jika petak == -1, tampilkan tidak ditemukan. Jika ditemukan,
-       tampilkan plat, jenis (indeks < 4 berarti mobil), dan kode petak.
-       Contoh: plat B 1234 ABC pada indeks 2 berarti Mobil, A3. */
-    (void)plat;
-    (void)petak;
-    puts("Tampilan hasil cari belum diimplementasikan.");
+    if (petak < 0 || petak >= JUMLAH_PETAK) {
+        printf("Plat %s tidak ditemukan.\n", plat);
+        return;
+    }
+
+    const char *jenis = (petak < 4) ? "Mobil" : "Motor";
+    char baris = (petak < 4) ? 'A' : 'B';
+    int nomor = (petak % 4) + 1;
+    char kode_petak[4];
+    snprintf(kode_petak, sizeof kode_petak, "%c%d", baris, nomor);
+
+    printf("Plat %s (%s) berada di petak %s.\n", plat, jenis, kode_petak);
 }
 
 void cetak_riwayat(FILE *tujuan, const CatatanKeluar riwayat[], int jumlah)
 {
-    /* TODO C: Jika jumlah == 0, tampilkan pesan riwayat kosong. Jika tidak,
-       baca plat, petak, menit dan biaya dari tiap CatatanKeluar.
-       Pakai fprintf(tujuan, ...) agar layar dan ekspor berbagi format. */
-    (void)tujuan;
-    (void)riwayat;
-    (void)jumlah;
-    fprintf(tujuan, "Tampilan riwayat belum diimplementasikan.\n");
+    if (jumlah <= 0) {
+        fprintf(tujuan, "Riwayat kosong.\n");
+        return;
+    }
+
+    fprintf(tujuan, "+----+------------+-------+-------+----------+------------+\n");
+    fprintf(tujuan, "| No | Plat       | Jenis | Petak | Durasi   | Biaya      |\n");
+    fprintf(tujuan, "+----+------------+-------+-------+----------+------------+\n");
+
+    for (int i = 0; i < jumlah; i++) {
+        int p = riwayat[i].petak;
+        const char *jenis = (p < 4) ? "Mobil" : "Motor";
+        char baris = (p < 4) ? 'A' : 'B';
+        int nomor = (p % 4) + 1;
+        char kode_petak[4];
+        snprintf(kode_petak, sizeof kode_petak, "%c%d", baris, nomor);
+
+        fprintf(tujuan, "| %2d | %-10s | %-5s | %-5s | %4d mnt | Rp %7d |\n",
+                i + 1,
+                riwayat[i].plat,
+                jenis,
+                kode_petak,
+                riwayat[i].menit,
+                riwayat[i].biaya);
+    }
+
+    fprintf(tujuan, "+----+------------+-------+-------+----------+------------+\n");
 }
 
 /* === A: PLAT DAN TRANSAKSI ============================================== */
@@ -217,9 +272,12 @@ int main(void)
     while (1) {
         tampilkan_menu(daftar);
         int pilihan = baca_pilihan();
-        if (pilihan == 0 || feof(stdin) || ferror(stdin))
+        if (pilihan == 0)
             break;
-
+        if (pilihan == -1) {
+            puts("Masukkan satu angka 0-7.");
+            continue;
+        }
         if (pilihan == 1) {
             kendaraan_masuk(daftar);
         } else if (pilihan == 2) {
@@ -238,8 +296,6 @@ int main(void)
             tampilkan_daftar_urut(daftar);
         } else if (pilihan == 7) {
             ekspor_riwayat(riwayat, jumlah_riwayat);
-        } else {
-            puts("Pilihan tidak sah. Pilih angka 0-7.");
         }
     }
     return 0;
