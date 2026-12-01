@@ -25,7 +25,6 @@ int main(void)
     int urutan[3] = {0, 1, 2};
     int jumlah_terisi = 0;
 
-    
     for (int i = 0; i < 3; i++) 
     {
         if (plat[i][0] != '\0') 
