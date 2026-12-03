@@ -4,14 +4,11 @@
 /* Tukar indeks, bukan data plat: kode petak tetap mengikuti plat aslinya. */
 void urutkan_petak(char plat[][11], int urutan[], int jumlah)
 {
-    for (int putaran = 0; putaran < jumlah - 1; putaran++) 
-    {
-        for (int posisi = 0; posisi < jumlah - 1 - putaran; posisi++) 
-        {
+    for (int putaran = 0; putaran < jumlah - 1; putaran++) {
+        for (int posisi = 0; posisi < jumlah - 1 - putaran; posisi++) {
             int kiri = urutan[posisi];
             int kanan = urutan[posisi + 1];
-            if (strcmp(plat[kiri], plat[kanan]) > 0)
-            {
+            if (strcmp(plat[kiri], plat[kanan]) > 0) {
                 urutan[posisi] = kanan;
                 urutan[posisi + 1] = kiri;
             }
@@ -21,23 +18,10 @@ void urutkan_petak(char plat[][11], int urutan[], int jumlah)
 
 int main(void)
 {
-    char plat[3][11] = {"Z 1234 ABC", "", "D 1111 AAA"};
+    char plat[3][11] = {"Z 1234 ABC", "B 5678 XYZ", "D 1111 AAA"};
     int urutan[3] = {0, 1, 2};
-    int jumlah_terisi = 0;
-
-    for (int i = 0; i < 3; i++) 
-    {
-        if (plat[i][0] != '\0') 
-        {
-            urutan[jumlah_terisi] = i;
-            jumlah_terisi++;
-        }
-    }
-
-    urutkan_petak(plat, urutan, jumlah_terisi);
-
-    for(int posisi = 0; posisi < jumlah_terisi; posisi ++)
-    {
+    urutkan_petak(plat, urutan, 3);
+    for (int posisi = 0; posisi < 3; posisi++) {
         int petak = urutan[posisi];
         printf("%s | A%d\n", plat[petak], petak + 1);
     }
