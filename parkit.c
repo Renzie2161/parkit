@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <string.h>
 
 /* DATA BERSAMA — A dan B koordinasikan perubahan ukuran atau arti array. */
 #define JUMLAH_PETAK 8
@@ -42,37 +43,84 @@ int hitung_tarif(int menit, int tarif_per_jam)
 }
 
 /* === D: DENAH DAN PENCARIAN ============================================ */
+#define PETAK_PER_BARIS (JUMLAH_PETAK / 2)
+
+char kode_huruf_petak(int petak)
+{
+    return (char)('A' + (petak / PETAK_PER_BARIS));
+}
+
+int kode_nomor_petak(int petak)
+{
+    return petak % PETAK_PER_BARIS + 1;
+}
+
+const char *jenis_petak(int petak)
+{
+    return (petak < PETAK_PER_BARIS) ? "mobil" : "motor";
+}
 
 /* Mulai dengan petak = 0. Kembalikan indeks hasil, atau -1 jika tidak ada. */
 int cari_plat(char daftar[][UKURAN_PLAT], const char plat[], int petak)
 {
-    /* TODO D: Jika petak sudah mencapai JUMLAH_PETAK, berhenti dengan -1.
-       Bandingkan isi daftar[petak] dengan plat memakai strcmp.
-       Jika cocok, kembalikan petak. Jika tidak, panggil fungsi ini lagi
-       dari petak + 1 dan kembalikan hasilnya. Jangan urutkan array petak.
-       Coba target pada indeks 0, indeks 7, dan target yang tidak ada. */
-    (void)daftar;
-    (void)plat;
-    (void)petak;
-    return -1;
+    if (petak >= JUMLAH_PETAK)
+        return -1;
+
+    if (daftar[petak][0] != '\0' && strcmp(daftar[petak], plat) == 0)
+        return petak;
+
+    return cari_plat(daftar, plat, petak + 1);
 }
 
 void tampilkan_denah(char daftar[][UKURAN_PLAT])
 {
-    /* TODO D: Cetak satu baris mobil dan satu baris motor. Pakai for untuk
-       membaca empat petak di tiap baris. Tampilkan kode dan statusnya,
-       misalnya [A1 X] dan [A2 -]. Jangan ubah isi daftar. */
-    (void)daftar;
-    puts("Denah belum diimplementasikan.");
+    puts("\n=== DENAH PARKIR ===");
+    
+    for (int baris = 0; baris < 2; baris++)
+    {
+        printf("%s : ", baris == 0 ? "mobil" : "motor");
+
+        for (int kolom = 0; kolom < PETAK_PER_BARIS; kolom++)
+        {
+            int petak = baris * PETAK_PER_BARIS + kolom;
+            char status = (daftar[petak][0] == '\0') ? '-' : 'X';
+
+            printf("[%c%d %c] ", kode_huruf_petak(petak), kode_nomor_petak(petak), status);
+        }
+        printf("\n");
+    }
+    puts("X = terisi, - = kosong");
 }
 
 void tampilkan_daftar_urut(char daftar[][UKURAN_PLAT])
 {
-    /* TODO D: Buat array indeks petak aktif dan urutkan berdasarkan plat.
-       Contoh: Z di A1 dan B di A2 menghasilkan urutan A2, A1.
-       Geser indeks, bukan isi daftar, agar lokasi kendaraan tidak berubah. */
-    (void)daftar;
-    puts("Pengurutan belum diimplementasikan.");
+    int urutan[JUMLAH_PETAK];
+    int jumlah_terisi = 0;
+
+    /* Urutkan indeks agar kendaraan tetap di petak asal. */
+    for (int petak = 0; petak < JUMLAH_PETAK; petak++) {
+        if (daftar[petak][0] == '\0')
+            continue;
+
+        int posisi = jumlah_terisi;
+        while (posisi > 0 && strcmp(daftar[urutan[posisi - 1]], daftar[petak]) > 0) {
+            urutan[posisi] = urutan[posisi - 1];
+            posisi--;
+        }
+        urutan[posisi] = petak;
+        jumlah_terisi++;
+    }
+
+    if (jumlah_terisi == 0) {
+        puts("Belum ada kendaraan terparkir.");
+        return;
+    }
+
+    for (int posisi = 0; posisi < jumlah_terisi; posisi++) {
+        int petak = urutan[posisi];
+        printf("%s | %c%d\n", daftar[petak],
+               kode_huruf_petak(petak), kode_nomor_petak(petak));
+    }
 }
 
 /* === C: MENU DAN TAMPILAN ============================================== */
