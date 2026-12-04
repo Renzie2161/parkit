@@ -21,7 +21,7 @@ for %%A in (A B C D E) do (
 )
 if /i "%pilihan%"=="all" (
     echo.
-    echo [Starter] Kompilasi dan buka menu, lalu pilih 0.
+    echo [ParkIt] Kompilasi dan buka menu, lalu pilih 0.
     >masukan.txt echo 0
     call :uji_file "%~dp0parkit.c"
 )

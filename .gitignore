@@ -12,3 +12,5 @@
 *.dbtxt
 *.dbtxt.bak
 *.tmp
+/parkit.dat
+/riwayat.txt
