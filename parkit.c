@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 /* DATA BERSAMA — A dan B koordinasikan perubahan ukuran atau arti array. */
@@ -229,47 +230,156 @@ void cetak_riwayat(FILE *tujuan, const CatatanKeluar riwayat[], int jumlah)
 
 /* === A: PLAT DAN TRANSAKSI ============================================== */
 
-/* Isi buffer plat pada sukses (1); kembalikan 0 pada batal atau input salah. */
+/* Baca satu baris; selalu habiskan input yang melebihi buffer. */
+static int baca_baris(char teks[], size_t kapasitas)
+{
+    size_t panjang = 0;
+    int karakter;
+    int valid = 1;
+
+    while ((karakter = getchar()) != EOF && karakter != '\n') {
+        if (karakter == '\0' || panjang == kapasitas - 1)
+            valid = 0;
+        else
+            teks[panjang++] = (char)karakter;
+    }
+    if (karakter == EOF && (panjang == 0 || ferror(stdin)))
+        return 0;
+    if (panjang > 0 && teks[panjang - 1] == '\r')
+        panjang--;
+    teks[panjang] = '\0';
+    return valid ? 1 : -1;
+}
+
+/* Kapitalisasi huruf ASCII tanpa mengubah karakter lain. */
+static char huruf_besar(char karakter)
+{
+    if (karakter >= 'a' && karakter <= 'z')
+        return (char)(karakter - 'a' + 'A');
+    return karakter;
+}
+
+/* Isi plat hanya setelah seluruh format L DDDD LLL sah. */
 int baca_plat(char plat[])
 {
-    /* TODO A: Baca satu baris ke buffer sementara. Buang newline, bukan
-       spasi pemisah. Format tepat 10 karakter: huruf di posisi 0 dan 7–9,
-       spasi di 1 dan 6, angka di 2–5. Ubah huruf kecil jadi kapital.
-       Contoh b 1234 abc -> B 1234 ABC. Isi plat hanya jika seluruhnya sah.
-       Tolak input terlalu panjang dan buang sisa baris sebelum kembali. */
-    (void)plat;
-    puts("Pembaca plat belum diimplementasikan.");
-    return 0;
+    char masukan[UKURAN_PLAT + 1];
+    printf("Plat (contoh B 1234 ABC, 0 batal): ");
+    int hasil = baca_baris(masukan, sizeof masukan);
+    if (hasil == 0 || (hasil == 1 && strcmp(masukan, "0") == 0))
+        return 0;
+
+    if (hasil != 1 || strlen(masukan) != UKURAN_PLAT - 1 ||
+        masukan[1] != ' ' || masukan[6] != ' ') {
+        puts("Format plat salah. Gunakan format B 1234 ABC.");
+        return 0;
+    }
+
+    for (size_t posisi = 0; posisi < UKURAN_PLAT - 1; posisi++) {
+        if (posisi == 1 || posisi == 6)
+            continue;
+        char karakter = huruf_besar(masukan[posisi]);
+        int digit = posisi >= 2 && posisi <= 5;
+        if (digit ? (karakter < '0' || karakter > '9')
+                  : (karakter < 'A' || karakter > 'Z')) {
+            puts("Format plat salah. Gunakan format B 1234 ABC.");
+            return 0;
+        }
+        masukan[posisi] = karakter;
+    }
+    memcpy(plat, masukan, UKURAN_PLAT);
+    return 1;
 }
 
+/* Parkirkan kendaraan pada petak yang cocok dan masih kosong. */
 void kendaraan_masuk(char daftar[][UKURAN_PLAT])
 {
-    /* TODO A:
-       1. Baca plat; bila gagal atau hasil cari_plat(..., 0) bukan -1, berhenti.
-       2. Minta jenis, tampilkan denah D, lalu minta kode petak atau 0 (batal).
-       3. Ubah kode yang sah ke indeks: A3 -> 2, B2 -> 5. Tolak jenis yang
-          tidak cocok dan petak terisi; minta pilih lagi tanpa mengubah data.
-       4. Salin plat ke daftar[petak] hanya setelah semua cek lulus. */
-    (void)daftar;
-    puts("Kendaraan masuk belum diimplementasikan.");
+    char plat[UKURAN_PLAT];
+    if (!baca_plat(plat))
+        return;
+    if (cari_plat(daftar, plat, 0) >= 0) {
+        puts("Plat sudah terdaftar.");
+        return;
+    }
+
+    char pilihan[4];
+    printf("Jenis (1 mobil, 2 motor, 0 batal): ");
+    if (baca_baris(pilihan, sizeof pilihan) != 1 ||
+        strcmp(pilihan, "0") == 0)
+        return;
+    if (strcmp(pilihan, "1") != 0 && strcmp(pilihan, "2") != 0) {
+        puts("Jenis kendaraan tidak valid.");
+        return;
+    }
+
+    char baris = pilihan[0] == '1' ? 'A' : 'B';
+    tampilkan_denah(daftar);
+    for (;;) {
+        printf("Pilih petak %c1-%c%d (0 batal): ", baris, baris, PETAK_PER_BARIS);
+        int hasil = baca_baris(pilihan, sizeof pilihan);
+        if (hasil == 0 || (hasil == 1 && strcmp(pilihan, "0") == 0))
+            return;
+        if (hasil != 1 || strlen(pilihan) != 2 ||
+            huruf_besar(pilihan[0]) != baris ||
+            pilihan[1] < '1' || pilihan[1] > '0' + PETAK_PER_BARIS) {
+            puts("Pilih kode petak sesuai jenis kendaraan.");
+            continue;
+        }
+
+        int petak = (baris - 'A') * PETAK_PER_BARIS + pilihan[1] - '1';
+        if (daftar[petak][0] != '\0') {
+            printf("Petak %c%c sudah terisi.\n", baris, pilihan[1]);
+            continue;
+        }
+
+        memcpy(daftar[petak], plat, sizeof plat);
+        printf("%s masuk ke petak %c%c.\n", plat, baris, pilihan[1]);
+        return;
+    }
 }
 
-/* Kembalikan jumlah catatan baru, atau jumlah lama ketika batal/gagal. */
+/* Catat checkout hanya setelah biaya ditampilkan dan disetujui. */
 int kendaraan_keluar(char daftar[][UKURAN_PLAT],
                      CatatanKeluar riwayat[], int jumlah)
 {
-    /* TODO A:
-       1. Baca plat dan cari indeksnya. Berhenti bila tidak ditemukan.
-       2. Baca durasi dalam menit. Panggil hitung_tarif milik E (mobil
-          Rp5000/jam, motor Rp2000/jam); tampilkan biaya sebelum konfirmasi.
-       3. Jika disetujui, isi tiap field pada satu CatatanKeluar.
-          Saat penuh, geser catatan ke kiri supaya catatan terlama keluar.
-       4. Setelah mencatat, kosongkan plat dengan daftar[petak][0] = '\0'.
-          Jika batal, jangan ubah daftar maupun riwayat. */
-    (void)daftar;
-    (void)riwayat;
-    puts("Kendaraan keluar belum diimplementasikan.");
-    return jumlah;
+    char plat[UKURAN_PLAT];
+    if (!baca_plat(plat))
+        return jumlah;
+    int petak = cari_plat(daftar, plat, 0);
+    if (petak < 0) {
+        puts("Plat tidak ditemukan.");
+        return jumlah;
+    }
+
+    char masukan[16];
+    printf("Durasi parkir (0-1440 menit): ");
+    if (baca_baris(masukan, sizeof masukan) != 1)
+        return jumlah;
+    char *akhir;
+    long menit = strtol(masukan, &akhir, 10);
+    if (akhir == masukan || *akhir != '\0' || menit < 0 || menit > 1440) {
+        puts("Durasi tidak valid.");
+        return jumlah;
+    }
+
+    int biaya = hitung_tarif((int)menit, petak < PETAK_PER_BARIS ? 5000 : 2000);
+    printf("Biaya: Rp %d. Konfirmasi (1 ya, 0 batal): ", biaya);
+    if (baca_baris(masukan, sizeof masukan) != 1 || strcmp(masukan, "1") != 0) {
+        puts("Checkout dibatalkan.");
+        return jumlah;
+    }
+
+    if (jumlah == MAKS_RIWAYAT) {
+        memmove(riwayat, riwayat + 1, (MAKS_RIWAYAT - 1) * sizeof *riwayat);
+        jumlah--;
+    }
+    CatatanKeluar *catatan = &riwayat[jumlah];
+    memcpy(catatan->plat, plat, sizeof plat);
+    catatan->petak = petak;
+    catatan->menit = (int)menit;
+    catatan->biaya = biaya;
+    daftar[petak][0] = '\0';
+    puts("Checkout tercatat.");
+    return jumlah + 1;
 }
 
 /* === B + A: INTEGRASI DAN VERIFIKASI ==================================== */
